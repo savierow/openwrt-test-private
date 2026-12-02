@@ -95,7 +95,7 @@ jobs:
             echo "\`apk update && apk add kmod-<name>\` fetches them from this build's own repository,"
             echo "which the image already lists: \`${PAGES_BASE}/${tag}/<group>/packages.adb\`."
             echo "Kernel modules only install on an image from the same build, so a repository stays"
-            echo "online as long as its release does (the newest ${KEEP} builds)."
+            echo "online for the newest ${KEEP_PAGES} builds, past its release (the newest ${KEEP_RELEASES} are kept)."
             echo
             echo "| group | memory | boards |"
             echo "|---|---|---|"
@@ -434,9 +434,9 @@ jobs:
           for g in 256m; do
             [[ -f "${TAG}/${g}/packages.adb" ]] || { echo "::error::${TAG}/${g} has no package index"; exit 1; }
           done
-          # keep the newest KEEP build directories; the tag is a date, so name order is time order
+          # keep the newest KEEP_PAGES build directories; the tag is a date, so name order is time order
           mapfile -t dirs < <(find . -maxdepth 1 -type d -printf '%f\n' | grep -E "$TAG_RE" | sort -r)
-          for old in "${dirs[@]:${KEEP}}"; do
+          for old in "${dirs[@]:${KEEP_PAGES}}"; do
             echo "prune $old"
             rm -rf "$old"
           done
